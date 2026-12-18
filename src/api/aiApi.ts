@@ -129,7 +129,7 @@ export type RawForecastResponse = {
 
 export type AnalysisSettings = {
   health: { reserveRiskMonths: number; reserveHealthyMonths: number; expenseHistoryMonths: number };
-  anomaly: { contamination: 'auto' | number; minExpenseCount: number };
+  anomaly: { contamination: 'auto' | number; minExpenseCount: number; minCategoryExpenseCount: number };
 };
 // Chỉ đọc lịch sử; BE không cho khôi phục Health dùng tiết kiệm/ngân sách.
 export type LegacyAnalysisSettings = {
@@ -158,6 +158,7 @@ export type AnalysisPreview = {
   features: AIAnalysisFeatures;
   health: AIHealth & { model: string };
   anomaly: { summary: AIAnomalySummary };
+  policy: AnomalyPolicy;
 };
 
 export type ForecastLookbackDays = 14 | 30 | 90;

@@ -16,7 +16,7 @@ import { AnomalyPreviewResult } from "./anomaly/anomaly-preview-result";
 import { isCurrentAnalysisSettings, numeric, parseForm, toForm, type AnalysisConfigForm } from "./analysis-config-values";
 
 type Form = AnalysisConfigForm;
-const anomalyFields: { key: 'contamination' | 'minExpenseCount'; label: string; help: string }[] = [
+const anomalyFields: { key: 'contamination' | 'minExpenseCount' | 'minCategoryExpenseCount'; label: string; help: string }[] = [
   {
     key: "contamination",
     label: "Tỷ lệ tham chiếu bất thường (%)",
@@ -24,8 +24,13 @@ const anomalyFields: { key: 'contamination' | 'minExpenseCount'; label: string; 
   },
   {
     key: "minExpenseCount",
-    label: "Số giao dịch chi tham chiếu tối thiểu",
-    help: "Số nguyên từ 20–500, tính trên lịch sử trước ngày chấm; không tính khoản đang kiểm tra. Danh mục còn có yêu cầu số mẫu riêng.",
+    label: "Tổng giao dịch chi tham chiếu tối thiểu",
+    help: "Số nguyên từ 20–500, tính trên toàn bộ lịch sử trước ngày chấm; không tính khoản đang kiểm tra.",
+  },
+  {
+    key: "minCategoryExpenseCount",
+    label: "Giao dịch chi tối thiểu cùng danh mục",
+    help: "Số nguyên từ 5–500, tính riêng trong danh mục trước ngày chấm. Mặc định 20; giảm ngưỡng có thể làm kết quả kém ổn định.",
   },
 ];
 const sampleFields = [
@@ -154,7 +159,8 @@ export function AnalysisConfigWorkspace({ active = true }: { active?: boolean } 
     };
   }, [load]);
   const settings = form ? parseForm(form) : null;
-  const changed = current && settings && JSON.stringify(current.settings) !== JSON.stringify(settings);
+  const currentForm = current && isCurrentAnalysisSettings(current.settings) ? toForm(current.settings) : null;
+  const changed = currentForm && form && JSON.stringify(currentForm) !== JSON.stringify(form);
   const sampleValues = Object.fromEntries(Object.entries(samples).map(([key, value]) => [key, numeric(value, key === 'currentBalance')])) as Omit<
     AnalysisPreviewInput,
     "settings"
@@ -298,7 +304,8 @@ export function AnalysisConfigWorkspace({ active = true }: { active?: boolean } 
             {!settings ? (
               <Text accessibilityRole="alert" style={styles.error}>
                 Kiểm tra cả hai tab: mốc dự phòng thấp &gt; 0 và ≤ 24 tháng, nhỏ hơn mốc tốt ≤ 60 tháng;
-                lịch sử nguyên 1–12 tháng; IF dùng auto hoặc 1–25%; số giao dịch nguyên 20–500.
+                lịch sử nguyên 1–12 tháng; IF dùng auto hoặc 1–25%; tổng giao dịch nguyên 20–500;
+                giao dịch cùng danh mục nguyên 5–500.
               </Text>
             ) : null}
           </View>
@@ -308,7 +315,8 @@ export function AnalysisConfigWorkspace({ active = true }: { active?: boolean } 
               {tab === "health" ? "Nhập thu, chi, số dư và chi tháng bình quân để xem hai chỉ báo sức khỏe tài chính."
                 : "Quan sát lịch sử chi tiêu mô phỏng, sau đó nhập khoản tiếp theo để đối chiếu kết quả phát hiện bất thường."} Xem thử không lưu cấu hình.
             </Text>
-            {tab === "anomaly" ? <AnomalyPreviewDataset state={previewDataset} amount={sampleValues.unusualExpense} preview={preview} /> : null}
+            {tab === "anomaly" ? <AnomalyPreviewDataset state={previewDataset} amount={sampleValues.unusualExpense}
+              preview={preview} categoryMinCount={settings?.anomaly.minCategoryExpenseCount} /> : null}
             <View style={styles.grid}>
               {sampleFields
                 .filter((field) =>
@@ -364,7 +372,10 @@ export function AnalysisConfigWorkspace({ active = true }: { active?: boolean } 
           </View>
           {tab === "anomaly" ? <AnomalyReasonGuide
             activeCodes={preview?.anomaly.summary.assessments.flatMap(row => row.reasonCodes) ?? []}
-            policy={previewDataset.data?.policy} /> : null}
+            policy={previewDataset.data ? {
+              ...previewDataset.data.policy,
+              categoryMinCount: settings?.anomaly.minCategoryExpenseCount ?? previewDataset.data.policy.categoryMinCount,
+            } : undefined} /> : null}
           <View style={styles.panel}>
             <Text style={styles.title}>Lưu và áp dụng cho các lần phân tích tiếp theo</Text>
             <TextInput

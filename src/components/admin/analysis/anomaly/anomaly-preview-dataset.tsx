@@ -42,8 +42,9 @@ function median(values: number[]) {
   return sorted.length ? sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2 : 0;
 }
 
-export function AnomalyPreviewDataset({ state, amount, preview }: {
+export function AnomalyPreviewDataset({ state, amount, preview, categoryMinCount }: {
   state: ReturnType<typeof useAnomalyPreviewDataset>; amount: number; preview: AnalysisPreview | null;
+  categoryMinCount?: number;
 }) {
   const theme = useAdminTheme();
   const styles = createStyles(theme);
@@ -94,7 +95,7 @@ export function AnomalyPreviewDataset({ state, amount, preview }: {
       <View style={styles.heading}><Text style={styles.title}>2. Nhập khoản chi thứ {data.sampleExpenseCount}</Text><Text style={styles.help}>{dateLabel(data.target.date)} · {data.target.category}</Text></View>
       <Text style={styles.help}>Khoản đang thử: <Text style={styles.emphasis}>{Number.isFinite(amount) ? vnd(amount) : "Chưa nhập"}</Text> · Trung vị danh mục: {vnd(categoryMedian)} ({categoryRows.length} mẫu).</Text>
       <Text style={styles.help}>Thời điểm mẫu: {dateLabel(data.target.date)} · {new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(data.target.date.includes('Z') || /[+-]\d{2}:\d{2}$/.test(data.target.date) ? data.target.date : data.target.date + '+07:00'))} giờ Việt Nam.</Text>
-      <Text style={styles.small}>Một IF dùng độ lệch số tiền và giờ giao dịch. Cần ít nhất {data.policy.categoryMinCount} mẫu cùng danh mục, median/MAD hợp lệ và đủ tập fit. Thử nghiệm này chỉ thay số tiền; giữ giờ giao dịch mẫu. Số dư không ảnh hưởng kết quả.</Text>
+      <Text style={styles.small}>Một IF dùng độ lệch số tiền và giờ giao dịch. Cần ít nhất {categoryMinCount ?? preview?.policy.categoryMinCount ?? data.policy.categoryMinCount} mẫu cùng danh mục, median/MAD hợp lệ và đủ tập fit. Thử nghiệm này chỉ thay số tiền; giữ giờ giao dịch mẫu. Số dư không ảnh hưởng kết quả.</Text>
     </View>
   </View>;
 }
