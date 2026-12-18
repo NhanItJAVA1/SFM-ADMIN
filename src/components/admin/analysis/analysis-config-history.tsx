@@ -91,7 +91,8 @@ function ConfigVersionCard({ version: row, active, disabled, onRestore }: {
       <View style={styles.metric}>
         <View style={styles.metricHeading}><ScanLine size={14} color={theme.textMuted} /><Text style={styles.metricTitle}>Chi tiêu bất thường</Text></View>
         <View style={styles.metricRow}><Text style={styles.help}>Ngưỡng điểm</Text><Text style={styles.metricValue}>{formatContamination(anomaly.contamination)}</Text></View>
-        <View style={styles.metricRow}><Text style={styles.help}>Dữ liệu tối thiểu</Text><Text style={styles.metricValue}>{anomaly.minExpenseCount} khoản chi</Text></View>
+        <View style={styles.metricRow}><Text style={styles.help}>Tổng dữ liệu tối thiểu</Text><Text style={styles.metricValue}>{anomaly.minExpenseCount} khoản chi</Text></View>
+        <View style={styles.metricRow}><Text style={styles.help}>Cùng danh mục tối thiểu</Text><Text style={styles.metricValue}>{anomaly.minCategoryExpenseCount ?? 20} khoản chi</Text></View>
       </View>
     </View>
   </View>;
